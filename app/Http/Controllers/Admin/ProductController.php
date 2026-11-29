@@ -10,6 +10,7 @@ use App\Models\Product;
 use App\Repositories\Eloquent\Concerns\HandlesTaggedCache;
 use App\Services\ExcelImportService;
 use Illuminate\Database\Eloquent\Builder;
+use Illuminate\Http\JsonResponse;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Str;
@@ -25,10 +26,14 @@ class ProductController extends Controller
         return $excel->downloadTemplate('products');
     }
 
-    public function import(Request $request, ExcelImportService $excel): RedirectResponse
+    public function import(Request $request, ExcelImportService $excel): JsonResponse|RedirectResponse
     {
         $request->validate(['file' => 'required|file|extensions:xls,xlsx,csv|max:10240']);
         $count = $excel->import('products', $request->file('file'));
+
+        if ($request->expectsJson()) {
+            return response()->json(['imported_count' => $count]);
+        }
 
         return back()->with('success', "Đã import {$count} sản phẩm.");
     }

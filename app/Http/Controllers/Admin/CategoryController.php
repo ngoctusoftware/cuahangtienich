@@ -7,6 +7,7 @@ use App\Models\Category;
 use App\Models\Language;
 use App\Repositories\Eloquent\Concerns\HandlesTaggedCache;
 use App\Services\ExcelImportService;
+use Illuminate\Http\JsonResponse;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Str;
@@ -22,10 +23,14 @@ class CategoryController extends Controller
         return $excel->downloadTemplate('categories');
     }
 
-    public function import(Request $request, ExcelImportService $excel): RedirectResponse
+    public function import(Request $request, ExcelImportService $excel): JsonResponse|RedirectResponse
     {
         $request->validate(['file' => 'required|file|extensions:xls,xlsx,csv|max:10240']);
         $count = $excel->import('categories', $request->file('file'));
+
+        if ($request->expectsJson()) {
+            return response()->json(['imported_count' => $count]);
+        }
 
         return back()->with('success', "Đã import {$count} danh mục.");
     }

@@ -6,6 +6,7 @@ use App\Http\Controllers\Controller;
 use App\Models\Customer;
 use App\Models\CustomerGroup;
 use App\Services\ExcelImportService;
+use Illuminate\Http\JsonResponse;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Hash;
@@ -18,10 +19,14 @@ class CustomerController extends Controller
         return $excel->downloadTemplate('customers');
     }
 
-    public function import(Request $request, ExcelImportService $excel): RedirectResponse
+    public function import(Request $request, ExcelImportService $excel): JsonResponse|RedirectResponse
     {
         $request->validate(['file' => 'required|file|extensions:xls,xlsx,csv|max:10240']);
         $count = $excel->import('customers', $request->file('file'));
+
+        if ($request->expectsJson()) {
+            return response()->json(['imported_count' => $count]);
+        }
 
         return back()->with('success', "Đã import {$count} khách hàng.");
     }

@@ -5,6 +5,7 @@ namespace App\Http\Controllers\Admin;
 use App\Http\Controllers\Controller;
 use App\Models\Partner;
 use App\Services\ExcelImportService;
+use Illuminate\Http\JsonResponse;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\View\View;
@@ -17,10 +18,14 @@ class PartnerController extends Controller
         return $excel->downloadTemplate('partners');
     }
 
-    public function import(Request $request, ExcelImportService $excel): RedirectResponse
+    public function import(Request $request, ExcelImportService $excel): JsonResponse|RedirectResponse
     {
         $request->validate(['file' => 'required|file|extensions:xls,xlsx,csv|max:10240']);
         $count = $excel->import('partners', $request->file('file'));
+
+        if ($request->expectsJson()) {
+            return response()->json(['imported_count' => $count]);
+        }
 
         return back()->with('success', "Đã import {$count} đối tác.");
     }

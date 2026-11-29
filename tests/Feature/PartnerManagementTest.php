@@ -9,6 +9,7 @@ use App\Models\Product;
 use App\Models\Role;
 use App\Models\User;
 use App\Repositories\Contracts\ProductRepositoryInterface;
+use App\Services\ExcelImportService;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Http\UploadedFile;
 use Tests\TestCase;
@@ -58,6 +59,43 @@ class PartnerManagementTest extends TestCase
             'contact_name' => 'Liên hệ mới',
             'email' => 'import@example.com',
         ]);
+    }
+
+    public function test_all_import_endpoints_return_the_imported_record_count_as_json(): void
+    {
+        $admin = $this->createSuperAdmin();
+        $importTypes = ['categories', 'customer-groups', 'customers', 'partners', 'products'];
+
+        foreach ($importTypes as $type) {
+            $excel = \Mockery::mock(ExcelImportService::class);
+            $excel->shouldReceive('import')
+                ->once()
+                ->with($type, \Mockery::type(UploadedFile::class))
+                ->andReturn(3);
+            $this->app->instance(ExcelImportService::class, $excel);
+
+            $this->actingAs($admin)
+                ->postJson(route('admin.'.$type.'.import'), [
+                    'file' => UploadedFile::fake()->createWithContent('records.csv', "name\nrecord\n"),
+                ])
+                ->assertOk()
+                ->assertJsonPath('imported_count', 3);
+        }
+    }
+
+    public function test_all_import_pages_render_the_shared_success_modal(): void
+    {
+        $admin = $this->createSuperAdmin();
+        $importTypes = ['categories', 'customer-groups', 'customers', 'partners', 'products'];
+
+        foreach ($importTypes as $type) {
+            $this->actingAs($admin)
+                ->get(route('admin.'.$type.'.index'))
+                ->assertOk()
+                ->assertSee('importExcelModal-'.$type.'-success')
+                ->assertSee('js-imported-count', false)
+                ->assertSee('bản ghi.');
+        }
     }
 
     public function test_admin_can_import_partners_from_xlsx_file(): void
@@ -118,6 +156,22 @@ class PartnerManagementTest extends TestCase
         $this->actingAs($this->createSuperAdmin())
             ->get(route('admin.categories.export.all'))
             ->assertDownload('categories-all.xls');
+    }
+
+    public function test_category_list_shows_serial_numbers_parent_and_sort_order_columns(): void
+    {
+        $language = $this->createLanguage();
+        $category = $this->createCategory($language);
+        $category->update(['sort_order' => 7]);
+
+        $this->actingAs($this->createSuperAdmin())
+            ->get(route('admin.categories.index'))
+            ->assertOk()
+            ->assertSee('Số thứ tự')
+            ->assertSee('<td>1</td>', false)
+            ->assertSee('<th>Danh mục cha</th>', false)
+            ->assertSee('<th>Thứ tự</th>', false)
+            ->assertSee('<td>7</td>', false);
     }
 
     public function test_category_import_template_has_the_expected_columns_and_imports_its_format(): void

@@ -22,15 +22,26 @@
     @include('admin.partials.bulk-delete-toolbar', ['formId' => $bulkDeleteFormId, 'routeName' => 'admin.categories.bulk-destroy'])
     <div class="table-responsive">
         <table class="table mb-0">
-            <thead><tr><th><input type="checkbox" class="form-check-input" data-bulk-select="{{ $bulkDeleteFormId }}" aria-label="Chọn tất cả trên trang"></th><th>Tên</th><th>Danh mục cha</th><th>Thứ tự</th><th>Trạng thái</th><th></th></tr></thead>
+            <thead>
+                <tr>
+                    <th width="20"><input type="checkbox" class="form-check-input" data-bulk-select="{{ $bulkDeleteFormId }}" aria-label="Chọn tất cả trên trang"></th>
+                    <th class="text-center" width="30">#</th>
+                    <th>Tên</th>
+                    <th>Danh mục cha</th>
+                    <!-- <th>Thứ tự</th> -->
+                    <th>Trạng thái</th>
+                    <th></th>
+                </tr>
+            </thead>
             <tbody>
                 @foreach($categories as $cat)
                     <tr>
                         <td><input type="checkbox" class="form-check-input" name="ids[]" value="{{ $cat->id }}" form="{{ $bulkDeleteFormId }}" data-bulk-delete-form="{{ $bulkDeleteFormId }}" aria-label="Chọn danh mục {{ $cat->translation()?->name }}"></td>
+                        <td class="text-center">{{ $categories->firstItem() + $loop->index }}</td>
                         <td>{{ $cat->translation()?->name }}</td>
                         <td>{{ $cat->parent?->translation()?->name ?? '—' }}</td>
-                        <td>{{ $cat->sort_order }}</td>
-                        <td>{!! $cat->is_active ? '<span class="badge bg-success">Hoạt động</span>' : '<span class="badge bg-secondary">Ẩn</span>' !!}</td>
+                        <!-- <td>{{ $cat->sort_order }}</td> -->
+                        <td>{!! $cat->is_active ? '<span class="badge bg-success rounded-5">Hoạt động</span>' : '<span class="badge bg-danger">Không hoạt động</span>' !!}</td>
                         <td>
                             <a href="{{ route('admin.categories.edit', $cat) }}" class="btn btn-sm btn-outline-primary"><i class="fas fa-edit"></i></a>
                             <form action="{{ route('admin.categories.destroy', $cat) }}" method="POST" class="d-inline" onsubmit="return confirm('Xoá danh mục này?')">
@@ -43,7 +54,7 @@
             </tbody>
         </table>
     </div>
-    <div class="p-3">{{ $categories->links() }}</div>
+    <div class="px-3">{{ $categories->links('pagination::bootstrap-5') }}</div>
 </div>
 @php($importType = 'categories')
 @include('admin.partials.excel-import-modal')
