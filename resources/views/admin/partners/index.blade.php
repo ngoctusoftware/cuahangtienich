@@ -30,6 +30,7 @@
                 <tr>
                     <th><input type="checkbox" class="form-check-input" data-bulk-select="{{ $bulkDeleteFormId }}" aria-label="Chọn tất cả trên trang"></th>
                     <th>Tên đối tác</th>
+                    <th>Mã/Nhóm đối tác</th>
                     <th>Người liên hệ</th>
                     <th>Điện thoại</th>
                     <th>Email</th>
@@ -43,6 +44,7 @@
                     <tr>
                         <td><input type="checkbox" class="form-check-input" name="ids[]" value="{{ $partner->id }}" form="{{ $bulkDeleteFormId }}" data-bulk-delete-form="{{ $bulkDeleteFormId }}" aria-label="Chọn đối tác {{ $partner->name }}"></td>
                         <td>{{ $partner->name }}</td>
+                        <td>{{ $partner->partnerGroup ? $partner->partnerGroup->code.' - '.$partner->partnerGroup->name : '—' }}</td>
                         <td>{{ $partner->contact_name ?? '—' }}</td>
                         <td>{{ $partner->phone ?? '—' }}</td>
                         <td>{{ $partner->email ?? '—' }}</td>
@@ -65,7 +67,7 @@
                     </tr>
                 @empty
                     <tr>
-                        <td colspan="8" class="text-center text-muted py-4">Chưa có đối tác nào.</td>
+                        <td colspan="9" class="text-center text-muted py-4">Chưa có đối tác nào.</td>
                     </tr>
                 @endforelse
             </tbody>

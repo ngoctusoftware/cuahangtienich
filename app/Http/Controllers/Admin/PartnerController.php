@@ -4,6 +4,7 @@ namespace App\Http\Controllers\Admin;
 
 use App\Http\Controllers\Controller;
 use App\Models\Partner;
+use App\Models\PartnerGroup;
 use App\Services\ExcelImportService;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\RedirectResponse;
@@ -45,19 +46,23 @@ class PartnerController extends Controller
 
     public function index(): View
     {
-        $partners = Partner::withCount('products')->orderBy('name')->paginate(15);
+        $partners = Partner::with(['partnerGroup'])->withCount('products')->orderBy('name')->paginate(15);
 
         return view('admin.partners.index', compact('partners'));
     }
 
     public function create(): View
     {
-        return view('admin.partners.form', ['partner' => new Partner]);
+        return view('admin.partners.form', [
+            'partner' => new Partner,
+            'partnerGroups' => PartnerGroup::orderBy('name')->get(),
+        ]);
     }
 
     public function store(Request $request): RedirectResponse
     {
         $data = $this->validated($request);
+        $this->normalizePartnerGroup($data);
         $data['is_active'] = $request->boolean('is_active');
         Partner::create($data);
 
@@ -66,12 +71,16 @@ class PartnerController extends Controller
 
     public function edit(Partner $partner): View
     {
-        return view('admin.partners.form', compact('partner'));
+        return view('admin.partners.form', [
+            'partner' => $partner,
+            'partnerGroups' => PartnerGroup::orderBy('name')->get(),
+        ]);
     }
 
     public function update(Request $request, Partner $partner): RedirectResponse
     {
         $data = $this->validated($request);
+        $this->normalizePartnerGroup($data);
         $data['is_active'] = $request->boolean('is_active');
         $partner->update($data);
 
@@ -109,6 +118,8 @@ class PartnerController extends Controller
     {
         return $request->validate([
             'name' => 'required|string|max:255',
+            'partner_group_id' => 'nullable|integer|exists:partner_groups,id',
+            'partner_group_code' => 'nullable|string|max:100|exists:partner_groups,code',
             'zalo_telegram_link' => 'nullable|string|max:2048',
             'contact_name' => 'nullable|string|max:255',
             'telegram_support_link' => 'nullable|string|max:2048',
@@ -118,5 +129,18 @@ class PartnerController extends Controller
             'notes' => 'nullable|string|max:2000',
             'is_active' => 'nullable|boolean',
         ]);
+    }
+
+    protected function normalizePartnerGroup(array &$data): void
+    {
+        $partnerGroup = null;
+        if (! empty($data['partner_group_id'])) {
+            $partnerGroup = PartnerGroup::find((int) $data['partner_group_id']);
+        } elseif (! empty($data['partner_group_code'])) {
+            $partnerGroup = PartnerGroup::where('code', $data['partner_group_code'])->first();
+        }
+
+        $data['partner_group_id'] = $partnerGroup?->id;
+        $data['partner_group_code'] = $partnerGroup?->code;
     }
 }

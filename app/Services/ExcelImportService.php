@@ -8,6 +8,7 @@ use App\Models\Customer;
 use App\Models\CustomerGroup;
 use App\Models\Language;
 use App\Models\Partner;
+use App\Models\PartnerGroup;
 use App\Models\Product;
 use App\Models\ProductTranslation;
 use Illuminate\Http\UploadedFile;
@@ -19,9 +20,34 @@ use Symfony\Component\HttpFoundation\StreamedResponse;
 
 class ExcelImportService
 {
+    public function exportPartnerGroups(iterable $groups, string $filename): StreamedResponse
+    {
+        $headers = ['Mã nhóm đối tác', 'Tên nhóm đối tác', 'Ghi chú'];
+
+        return response()->streamDownload(function () use ($headers, $groups): void {
+            echo '<?xml version="1.0"?>';
+            echo '<Workbook xmlns="urn:schemas-microsoft-com:office:spreadsheet" xmlns:ss="urn:schemas-microsoft-com:office:spreadsheet"><Worksheet ss:Name="Partner Groups"><Table>';
+            echo '<Row>';
+            foreach ($headers as $header) {
+                echo '<Cell><Data ss:Type="String">'.e($header).'</Data></Cell>';
+            }
+            echo '</Row>';
+
+            foreach ($groups as $group) {
+                echo '<Row>';
+                foreach ([$group->code, $group->name, $group->notes] as $value) {
+                    echo '<Cell><Data ss:Type="String">'.e((string) ($value ?? '')).'</Data></Cell>';
+                }
+                echo '</Row>';
+            }
+
+            echo '</Table></Worksheet></Workbook>';
+        }, $filename, ['Content-Type' => 'application/vnd.ms-excel']);
+    }
+
     public function exportPartners(iterable $partners, string $filename): StreamedResponse
     {
-        $headers = ['Tên đối tác', 'Link Zalo/ Telegrams', 'Người liên hệ Zalo', 'Link hỗ trợ Tele', 'Điện thoại', 'Email', 'Địa chỉ', 'Ghi chú', 'Trạng thái'];
+        $headers = ['Tên đối tác', 'Mã nhóm đối tác', 'Link Zalo/ Telegrams', 'Người liên hệ Zalo', 'Link hỗ trợ Tele', 'Điện thoại', 'Email', 'Địa chỉ', 'Ghi chú', 'Trạng thái'];
 
         return response()->streamDownload(function () use ($headers, $partners): void {
             echo '<?xml version="1.0"?>';
@@ -35,6 +61,7 @@ class ExcelImportService
             foreach ($partners as $partner) {
                 $values = [
                     $partner->name,
+                    $partner->partnerGroup?->code,
                     $partner->zalo_telegram_link,
                     $partner->contact_name,
                     $partner->telegram_support_link,
@@ -127,7 +154,8 @@ class ExcelImportService
         $templates = [
             'categories' => ['Tên danh mục', 'Danh mục cha', 'Thứ tự', 'Trạng thái'],
             'products' => ['Mã SKU', 'Tên sản phẩm', 'Tên sản phẩm tiếng Anh', 'Danh mục', 'Tên đối tác', 'Giá gốc', 'Giá khuyến mãi', 'Tồn kho', 'Nổi bật', 'Bán chạy', 'Trạng thái', 'Mô tả ngắn', 'Mô tả chi tiết'],
-            'partners' => ['Tên đối tác', 'Link Zalo/ Telegrams', 'Người liên hệ Zalo', 'Link hỗ trợ Tele', 'Điện thoại', 'Email', 'Địa chỉ', 'Ghi chú', 'Trạng thái'],
+            'partners' => ['Tên đối tác', 'Mã nhóm đối tác', 'Link Zalo/ Telegrams', 'Người liên hệ Zalo', 'Link hỗ trợ Tele', 'Điện thoại', 'Email', 'Địa chỉ', 'Ghi chú', 'Trạng thái'],
+            'partner-groups' => ['Mã nhóm đối tác', 'Tên nhóm đối tác', 'Ghi chú'],
             'customer-groups' => ['name', 'discount_percent'],
             'customers' => ['name', 'email', 'phone', 'password', 'customer_group_name', 'address', 'is_active'],
         ];
@@ -166,6 +194,7 @@ class ExcelImportService
             'categories' => $this->importCategories($rows),
             'products' => $this->importProducts($rows),
             'partners' => $this->importPartners($rows),
+            'partner-groups' => $this->importPartnerGroups($rows),
             'customer-groups' => $this->importCustomerGroups($rows),
             'customers' => $this->importCustomers($rows),
             default => throw ValidationException::withMessages(['file' => 'Loại dữ liệu import không hợp lệ.']),
@@ -473,10 +502,57 @@ class ExcelImportService
         });
     }
 
+    protected function importPartnerGroups(array $rows): int
+    {
+        $columnAliases = [
+            'Mã nhóm đối tác' => 'code',
+            'Mã Nhóm đối tác' => 'code',
+            'Tên nhóm đối tác' => 'name',
+            'Ghi chú' => 'notes',
+        ];
+
+        return DB::transaction(function () use ($rows, $columnAliases): int {
+            foreach ($rows as $index => $row) {
+                foreach ($columnAliases as $label => $column) {
+                    if (array_key_exists($label, $row) && ! array_key_exists($column, $row)) {
+                        $row[$column] = $row[$label];
+                    }
+                }
+
+                $this->requireColumns($row, ['code', 'name'], $index);
+
+                $groupData = [
+                    'code' => trim((string) $row['code']),
+                    'name' => trim((string) $row['name']),
+                    'notes' => $this->nullableString($row['notes'] ?? null),
+                ];
+                $validator = Validator::make($groupData, [
+                    'code' => 'required|string|max:100',
+                    'name' => 'required|string|max:255',
+                    'notes' => 'nullable|string|max:2000',
+                ]);
+
+                if ($validator->fails()) {
+                    throw ValidationException::withMessages([
+                        'file' => 'Dòng '.($index + 2).': '.$validator->errors()->first(),
+                    ]);
+                }
+
+                PartnerGroup::updateOrCreate(['code' => $groupData['code']], $groupData);
+            }
+
+            return count($rows);
+        });
+    }
+
     protected function importPartners(array $rows): int
     {
         $columnAliases = [
             'Tên đối tác' => 'name',
+            'Mã nhóm đối tác' => 'partner_group_code',
+            'Mã Nhóm đối tác' => 'partner_group_code',
+            'partner_group_code' => 'partner_group_code',
+            'partner_group_id' => 'partner_group_id',
             'Link Zalo/ Telegrams' => 'zalo_telegram_link',
             'Link Zalo/ Telegram' => 'zalo_telegram_link',
             'Người liên hệ Zalo' => 'contact_name',
@@ -506,8 +582,27 @@ class ExcelImportService
                     'ẩn' => false,
                     default => $activeValue === '' ? true : $this->boolean($activeValue),
                 };
+                $partnerGroupCode = $this->nullableString($row['partner_group_code'] ?? null);
+                $partnerGroupId = isset($row['partner_group_id']) && trim((string) $row['partner_group_id']) !== ''
+                    ? (int) $row['partner_group_id']
+                    : null;
+                $partnerGroup = $partnerGroupCode !== null
+                    ? PartnerGroup::where('code', $partnerGroupCode)->first()
+                    : ($partnerGroupId !== null ? PartnerGroup::find($partnerGroupId) : null);
+                if ($partnerGroupCode !== null && $partnerGroup === null) {
+                    throw ValidationException::withMessages([
+                        'file' => 'Dòng '.($index + 2).': Mã nhóm đối tác không tồn tại: '.$partnerGroupCode,
+                    ]);
+                }
+                if ($partnerGroupId !== null && $partnerGroup === null) {
+                    throw ValidationException::withMessages([
+                        'file' => 'Dòng '.($index + 2).': Nhóm đối tác không tồn tại: '.$partnerGroupId,
+                    ]);
+                }
                 $partnerData = [
                     'name' => trim((string) $row['name']),
+                    'partner_group_id' => $partnerGroup?->id,
+                    'partner_group_code' => $partnerGroup?->code,
                     'zalo_telegram_link' => $this->nullableString($row['zalo_telegram_link'] ?? null),
                     'contact_name' => $this->nullableString($row['contact_name'] ?? null),
                     'telegram_support_link' => $this->nullableString($row['telegram_support_link'] ?? null),
@@ -519,6 +614,8 @@ class ExcelImportService
                 ];
                 $validator = Validator::make($partnerData, [
                     'name' => 'required|string|max:255',
+                    'partner_group_id' => 'nullable|integer|exists:partner_groups,id',
+                    'partner_group_code' => 'nullable|string|max:100',
                     'zalo_telegram_link' => 'nullable|string|max:2048',
                     'contact_name' => 'nullable|string|max:255',
                     'telegram_support_link' => 'nullable|string|max:2048',

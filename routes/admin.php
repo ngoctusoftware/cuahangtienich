@@ -10,6 +10,7 @@ use App\Http\Controllers\Admin\HeaderMenuController;
 use App\Http\Controllers\Admin\LanguageController;
 use App\Http\Controllers\Admin\OrderController;
 use App\Http\Controllers\Admin\PartnerController;
+use App\Http\Controllers\Admin\PartnerGroupController;
 use App\Http\Controllers\Admin\PaymentController;
 use App\Http\Controllers\Admin\ProductController;
 use App\Http\Controllers\Admin\ProfileController;
@@ -85,6 +86,13 @@ Route::prefix('admin')->name('admin.')->group(function () {
             ->middleware('permission:categories.view');
 
         // Đối tác
+        Route::get('partner-groups/import-template', [PartnerGroupController::class, 'downloadTemplate'])->name('partner-groups.import-template')->middleware('permission:partners.view');
+        Route::post('partner-groups/import', [PartnerGroupController::class, 'import'])->name('partner-groups.import')->middleware('permission:partners.view');
+        Route::get('partner-groups/export/current', [PartnerGroupController::class, 'exportCurrent'])->name('partner-groups.export.current')->middleware('permission:partners.view');
+        Route::get('partner-groups/export/all', [PartnerGroupController::class, 'exportAll'])->name('partner-groups.export.all')->middleware('permission:partners.view');
+        Route::delete('partner-groups/bulk-delete', [PartnerGroupController::class, 'bulkDestroy'])->name('partner-groups.bulk-destroy')->middleware('permission:partners.view');
+        Route::resource('partner-groups', PartnerGroupController::class)->except(['show'])
+            ->middleware('permission:partners.view');
         Route::get('partners/import-template', [PartnerController::class, 'downloadTemplate'])->name('partners.import-template')->middleware('permission:partners.view');
         Route::post('partners/import', [PartnerController::class, 'import'])->name('partners.import')->middleware('permission:partners.view');
         Route::get('partners/export/current', [PartnerController::class, 'exportCurrent'])->name('partners.export.current')->middleware('permission:partners.view');

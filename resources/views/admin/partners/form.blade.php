@@ -15,6 +15,17 @@
                 <input id="partner-name" type="text" name="name" class="form-control" value="{{ old('name', $partner->name) }}" required>
             </div>
             <div class="col-md-6">
+                <label for="partner-group" class="form-label">Nhóm đối tác</label>
+                <select id="partner-group" name="partner_group_id" class="form-select">
+                    <option value="">-- Chưa phân nhóm --</option>
+                    @foreach($partnerGroups as $partnerGroup)
+                        <option value="{{ $partnerGroup->id }}" {{ (string) old('partner_group_id', $partner->partner_group_id) === (string) $partnerGroup->id ? 'selected' : '' }}>
+                            {{ $partnerGroup->code }} - {{ $partnerGroup->name }}
+                        </option>
+                    @endforeach
+                </select>
+            </div>
+            <div class="col-md-6">
                 <label for="partner-zalo-telegram-link" class="form-label">Link Zalo/ Telegrams</label>
                 <input id="partner-zalo-telegram-link" type="text" name="zalo_telegram_link" class="form-control" value="{{ old('zalo_telegram_link', $partner->zalo_telegram_link) }}">
             </div>
