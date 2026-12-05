@@ -121,13 +121,42 @@
                     @foreach($headerMenuItems ?? [] as $menuItem)
                         @if($menuItem->is_category)
                             <li class="nav-item dropdown category-item">
-                                <a class="nav-link category-toggle dropdown-toggle" href="#" data-bs-toggle="dropdown">
+                                <a class="nav-link category-toggle dropdown-toggle" href="#" data-bs-toggle="dropdown"
+                                    data-bs-auto-close="outside">
                                     @if($menuItem->icon)<i class="{{ $menuItem->icon }}"></i>@endif
                                     {{ $menuItem->translation()?->label }}
                                 </a>
                                 <ul class="dropdown-menu">
                                     @forelse($menuCategories ?? [] as $cat)
-                                        <li><a class="dropdown-item" href="{{ route('products.byCategory', $cat->translation()?->slug) }}">{{ $cat->translation()?->name }}</a></li>
+                                        <li class="dropdown category-submenu-item">
+                                            <div class="category-submenu-row">
+                                                <a class="dropdown-item"
+                                                    href="{{ route('products.byCategory', $cat->translation()?->slug) }}">
+                                                    {{ $cat->translation()?->name }}
+                                                </a>
+                                                @if ($cat->children->isNotEmpty())
+                                                    <button class="category-submenu-toggle" type="button"
+                                                        aria-label="{{ __('storefront.header.show_subcategories', ['category' => $cat->translation()?->name]) }}"
+                                                        aria-expanded="false"
+                                                        aria-controls="category-submenu-{{ $cat->id }}">
+                                                        <i class="fas fa-chevron-right" aria-hidden="true"></i>
+                                                    </button>
+                                                @endif
+                                            </div>
+                                            @if ($cat->children->isNotEmpty())
+                                                <ul class="dropdown-menu category-submenu"
+                                                    id="category-submenu-{{ $cat->id }}">
+                                                    @foreach ($cat->children as $childCategory)
+                                                        <li>
+                                                            <a class="dropdown-item"
+                                                                href="{{ route('products.byCategory', $childCategory->translation()?->slug) }}">
+                                                                {{ $childCategory->translation()?->name }}
+                                                            </a>
+                                                        </li>
+                                                    @endforeach
+                                                </ul>
+                                            @endif
+                                        </li>
                                     @empty
                                         <li><span class="dropdown-item-text text-muted">{{ __('storefront.header.no_categories') }}</span></li>
                                     @endforelse

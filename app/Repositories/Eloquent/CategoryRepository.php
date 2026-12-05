@@ -25,7 +25,8 @@ class CategoryRepository extends BaseRepository implements CategoryRepositoryInt
                 'children' => fn ($query) => $query
                     ->with('translations')
                     ->where('is_active', true)
-                    ->whereHas('translations'),
+                    ->whereHas('translations')
+                    ->orderBy('sort_order'),
             ])
             ->whereNull('parent_id')
             ->where('is_active', true)
@@ -35,7 +36,7 @@ class CategoryRepository extends BaseRepository implements CategoryRepositoryInt
 
         $categories = $this->rememberTagged(
             ['categories'],
-            "categories:tree:v2:{$languageId}",
+            "categories:tree:v3:{$languageId}",
             now()->addHour(),
             $loadCategories
         );
@@ -46,7 +47,7 @@ class CategoryRepository extends BaseRepository implements CategoryRepositoryInt
             return $categories;
         }
 
-        $this->forgetTagged(['categories'], "categories:tree:v2:{$languageId}");
+        $this->forgetTagged(['categories'], "categories:tree:v3:{$languageId}");
 
         return $loadCategories();
     }

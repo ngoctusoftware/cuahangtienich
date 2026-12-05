@@ -12,6 +12,7 @@ return [
         'my_orders' => 'My orders',
         'logout' => 'Log out',
         'no_categories' => 'No categories yet',
+        'show_subcategories' => 'Show subcategories for :category',
     ],
     'footer' => [
         'about' => 'About us',

@@ -934,14 +934,74 @@ body {
 
 /* ===== Dropdown danh mục sản phẩm ===== */
 .category-item .dropdown-menu {
-    width: 280px;
+    width: 280px !important;
     max-width: none !important;
     background: #fff;
     border-radius: 0 0 5px 5px;
     border-top: 3px solid var(--hdr-amber-dark);
     box-shadow: 0 16px 40px rgba(0, 0, 0, .14), 0 4px 12px rgba(0, 0, 0, .08);
     padding: 0;
-    overflow: hidden;
+    overflow: visible;
+}
+
+.category-item > .dropdown-menu {
+    left: 0;
+}
+
+.category-submenu-item {
+    position: relative;
+}
+
+.category-submenu-row {
+    display: flex;
+    align-items: stretch;
+    border-bottom: 1px solid #f3ece4;
+}
+
+.category-submenu-row > .dropdown-item {
+    flex: 1;
+    border-bottom: 0;
+}
+
+.category-submenu-row > .dropdown-item::after,
+.category-submenu .dropdown-item::after {
+    content: none;
+}
+
+.category-submenu-toggle {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 42px;
+    border: 0;
+    background: transparent;
+    color: #ccc;
+    cursor: pointer;
+}
+
+.category-submenu-toggle:hover,
+.category-submenu-toggle:focus {
+    color: var(--hdr-amber-dark);
+    background: #fff5eb;
+}
+
+.category-submenu {
+    top: -3px;
+    left: 100%;
+    width: 280px !important;
+    border-radius: 0 5px 5px 5px;
+    border-top: 3px solid var(--hdr-amber-dark);
+}
+
+.category-submenu::before {
+    display: none !important;
+}
+
+@media (min-width: 992px) {
+    .category-submenu-item:hover > .category-submenu,
+    .category-submenu-item:focus-within > .category-submenu {
+        display: block;
+    }
 }
 
 /* Header nhỏ phía trên dropdown */
@@ -1290,6 +1350,16 @@ body {
         border-radius: 0;
         box-shadow: none;
         animation: none;
+    }
+
+    .main-nav .category-submenu {
+        top: auto;
+        left: auto;
+        margin: 0;
+    }
+
+    .category-submenu-row > .dropdown-item {
+        padding-left: 34px;
     }
 
     .main-nav .dropdown-item {

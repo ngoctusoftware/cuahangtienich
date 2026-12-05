@@ -12,6 +12,7 @@ return [
         'my_orders' => 'Đơn hàng của tôi',
         'logout' => 'Đăng xuất',
         'no_categories' => 'Chưa có danh mục',
+        'show_subcategories' => 'Hiển thị danh mục con của :category',
     ],
     'footer' => [
         'about' => 'Về chúng tôi',
