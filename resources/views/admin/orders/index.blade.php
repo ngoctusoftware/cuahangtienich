@@ -3,15 +3,18 @@
 @section('content')
 <div class="panel">
     <div class="panel-header d-flex justify-content-between align-items-center">
-        <form class="d-flex gap-2" method="GET">
-            <select name="status" class="form-select form-select-sm" onchange="this.form.submit()">
-                <option value="">Tất cả trạng thái</option>
-                @foreach(['pending'=>'Chờ xử lý','confirmed'=>'Đã xác nhận','shipping'=>'Đang giao','completed'=>'Hoàn thành','cancelled'=>'Đã huỷ'] as $key => $label)
-                    <option value="{{ $key }}" {{ request('status') === $key ? 'selected' : '' }}>{{ $label }}</option>
-                @endforeach
-            </select>
-        </form>
+        <span>Danh sách đơn hàng</span>
     </div>
+    @include('admin.partials.list-search', [
+        'placeholder' => 'Tìm theo mã đơn, khách nhận hoặc số điện thoại...',
+        'fields' => [
+            ['name' => 'date_from', 'type' => 'date', 'label' => 'Từ ngày'],
+            ['name' => 'date_to', 'type' => 'date', 'label' => 'Đến ngày'],
+        ],
+        'filters' => [
+            ['name' => 'status', 'placeholder' => 'Tất cả trạng thái', 'options' => ['pending' => 'Chờ xử lý', 'confirmed' => 'Đã xác nhận', 'shipping' => 'Đang giao', 'completed' => 'Hoàn thành', 'cancelled' => 'Đã huỷ']],
+        ],
+    ])
     <div class="table-responsive">
         <table class="table mb-0">
             <thead><tr><th>Mã đơn</th><th>Khách nhận</th><th>SĐT</th><th>Ngày đặt</th><th>Tổng tiền</th><th>Thanh toán</th><th>Trạng thái</th><th></th></tr></thead>

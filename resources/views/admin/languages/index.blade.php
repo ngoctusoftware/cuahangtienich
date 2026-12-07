@@ -4,8 +4,15 @@
 <div class="panel">
     <div class="panel-header d-flex justify-content-between align-items-center">
         Quản lý ngôn ngữ
-        <a href="{{ route('admin.languages.create') }}" class="btn btn-admin-primary btn-sm"><i class="fas fa-plus"></i> Thêm ngôn ngữ</a>
+        <a href="{{ route('admin.languages.create') }}" class="btn btn-admin-primary btn-sm" data-admin-create-modal><i class="fas fa-plus"></i> Thêm ngôn ngữ</a>
     </div>
+    @include('admin.partials.list-search', [
+        'placeholder' => 'Tìm theo mã, tên hoặc locale...',
+        'filters' => [
+            ['name' => 'is_active', 'placeholder' => 'Tất cả trạng thái', 'options' => [1 => 'Đang bật', 0 => 'Đang tắt']],
+            ['name' => 'is_default', 'placeholder' => 'Mặc định / không mặc định', 'options' => [1 => 'Mặc định', 0 => 'Không mặc định']],
+        ],
+    ])
     <div class="table-responsive">
         <table class="table mb-0">
             <thead><tr><th>Mã</th><th>Tên</th><th>Mặc định</th><th>Kích hoạt</th><th>Thứ tự</th><th></th></tr></thead>

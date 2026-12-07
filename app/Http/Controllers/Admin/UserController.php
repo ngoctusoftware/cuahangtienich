@@ -12,9 +12,35 @@ use Illuminate\View\View;
 
 class UserController extends Controller
 {
-    public function index(): View
+    public function index(Request $request): View
     {
-        return view('admin.users.index', ['users' => User::with('roles')->latest()->paginate(15)]);
+        $request->validate([
+            'search' => 'nullable|string|max:255',
+            'role_id' => 'nullable|integer|exists:roles,id',
+            'is_active' => 'nullable|in:0,1',
+        ]);
+        $search = '%'.trim($request->input('search', '')).'%';
+        $users = User::with('roles')
+            ->when($request->filled('search'), function ($query) use ($search): void {
+                $query->where(function ($query) use ($search): void {
+                    $query->where('name', 'like', $search)
+                        ->orWhere('email', 'like', $search)
+                        ->orWhere('phone', 'like', $search)
+                        ->orWhereHas('roles', fn ($roles) => $roles
+                            ->where('name', 'like', $search)
+                            ->orWhere('slug', 'like', $search));
+                });
+            })
+            ->when($request->filled('role_id'), fn ($query) => $query->whereHas('roles', fn ($roles) => $roles->whereKey($request->input('role_id'))))
+            ->when($request->filled('is_active'), fn ($query) => $query->where('is_active', $request->input('is_active') === '1'))
+            ->latest()
+            ->paginate(15)
+            ->withQueryString();
+
+        return view('admin.users.index', [
+            'users' => $users,
+            'roles' => Role::orderBy('name')->get(),
+        ]);
     }
 
     public function create(): View

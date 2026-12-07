@@ -7,6 +7,7 @@ use App\Models\Category;
 use App\Models\Language;
 use App\Repositories\Eloquent\Concerns\HandlesTaggedCache;
 use App\Services\ExcelImportService;
+use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
@@ -38,7 +39,7 @@ class CategoryController extends Controller
     public function exportCurrent(Request $request, ExcelImportService $excel): StreamedResponse
     {
         $page = $request->integer('page', 1);
-        $categories = Category::with('translations', 'parent.translations')->orderBy('sort_order')->paginate(15, ['*'], 'page', $page)->getCollection();
+        $categories = $this->categoryQuery($request)->orderBy('sort_order')->paginate(15, ['*'], 'page', $page)->getCollection();
 
         return $excel->exportCategories($categories, 'categories-page-'.$page.'.xls');
     }
@@ -50,11 +51,32 @@ class CategoryController extends Controller
         return $excel->exportCategories($categories, 'categories-all.xls');
     }
 
-    public function index(): View
+    public function index(Request $request): View
     {
-        $categories = Category::with('translations', 'parent.translations')->orderBy('sort_order')->paginate(15);
+        $request->validate([
+            'search' => 'nullable|string|max:255',
+            'parent_id' => 'nullable|integer|exists:categories,id',
+            'is_active' => 'nullable|in:0,1',
+        ]);
+        $categories = $this->categoryQuery($request)->orderBy('sort_order')->paginate(15)->withQueryString();
+        $parents = Category::with('translations')->orderBy('sort_order')->get();
 
-        return view('admin.categories.index', compact('categories'));
+        return view('admin.categories.index', compact('categories', 'parents'));
+    }
+
+    protected function categoryQuery(Request $request): Builder
+    {
+        $search = '%'.trim($request->input('search', '')).'%';
+
+        return Category::with('translations', 'parent.translations')
+            ->when($request->filled('search'), function (Builder $query) use ($search): void {
+                $query->where(function (Builder $query) use ($search): void {
+                    $query->whereHas('translations', fn (Builder $translations) => $translations->where('name', 'like', $search))
+                        ->orWhereHas('parent.translations', fn (Builder $translations) => $translations->where('name', 'like', $search));
+                });
+            })
+            ->when($request->filled('parent_id'), fn (Builder $query) => $query->where('parent_id', $request->input('parent_id')))
+            ->when($request->filled('is_active'), fn (Builder $query) => $query->where('is_active', $request->input('is_active') === '1'));
     }
 
     public function create(): View

@@ -7,9 +7,10 @@
         Nhóm khách hàng
         <div class="d-flex gap-2">
             <button type="button" class="btn btn-outline-success btn-sm" data-bs-toggle="modal" data-bs-target="#importExcelModal-customer-groups"><i class="fas fa-file-import"></i> Import Excel</button>
-            <a href="{{ route('admin.customer-groups.create') }}" class="btn btn-admin-primary btn-sm"><i class="fas fa-plus"></i> Thêm nhóm</a>
+            <a href="{{ route('admin.customer-groups.create') }}" class="btn btn-admin-primary btn-sm" data-admin-create-modal><i class="fas fa-plus"></i> Thêm nhóm</a>
         </div>
     </div>
+    @include('admin.partials.list-search', ['placeholder' => 'Tìm theo tên nhóm hoặc % chiết khấu...'])
     @include('admin.partials.bulk-delete-toolbar', ['formId' => $bulkDeleteFormId, 'routeName' => 'admin.customer-groups.bulk-destroy'])
     <div class="table-responsive">
         <table class="table mb-0">

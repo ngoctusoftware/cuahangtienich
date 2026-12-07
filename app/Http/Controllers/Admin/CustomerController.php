@@ -33,11 +33,30 @@ class CustomerController extends Controller
 
     public function index(Request $request): View
     {
+        $request->validate([
+            'search' => 'nullable|string|max:255',
+            'customer_group_id' => 'nullable|integer|exists:customer_groups,id',
+            'is_active' => 'nullable|in:0,1',
+        ]);
+        $search = '%'.trim($request->input('search', '')).'%';
         $customers = Customer::with('group')
-            ->when($request->search, fn ($q) => $q->where('name', 'like', "%{$request->search}%")->orWhere('email', 'like', "%{$request->search}%"))
-            ->latest()->paginate(15);
+            ->when($request->filled('search'), function ($query) use ($search): void {
+                $query->where(function ($query) use ($search): void {
+                    $query->where('name', 'like', $search)
+                        ->orWhere('email', 'like', $search)
+                        ->orWhere('phone', 'like', $search);
+                });
+            })
+            ->when($request->filled('customer_group_id'), fn ($query) => $query->where('customer_group_id', $request->input('customer_group_id')))
+            ->when($request->filled('is_active'), fn ($query) => $query->where('is_active', $request->input('is_active') === '1'))
+            ->latest()
+            ->paginate(15)
+            ->withQueryString();
 
-        return view('admin.customers.index', compact('customers'));
+        return view('admin.customers.index', [
+            'customers' => $customers,
+            'groups' => CustomerGroup::orderBy('name')->get(),
+        ]);
     }
 
     public function create(): View

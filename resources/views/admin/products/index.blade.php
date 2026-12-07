@@ -4,9 +4,7 @@
 @php($bulkDeleteFormId = 'bulk-delete-products')
 <div class="panel">
     <div class="panel-header d-flex justify-content-between align-items-center">
-        <form class="d-flex gap-2" method="GET">
-            <input type="text" name="search" class="form-control form-control-sm" placeholder="Tìm sản phẩm..." value="{{ request('search') }}">
-        </form>
+        <span>Quản lý sản phẩm</span>
         <div class="d-flex gap-2">
             <div class="dropdown">
                 <button type="button" class="btn btn-outline-success btn-sm dropdown-toggle" data-bs-toggle="dropdown" aria-expanded="false">
@@ -18,9 +16,17 @@
                 </ul>
             </div>
             <button type="button" class="btn btn-outline-success btn-sm" data-bs-toggle="modal" data-bs-target="#importExcelModal-products"><i class="fas fa-file-import"></i> Import Excel</button>
-            <a href="{{ route('admin.products.create') }}" class="btn btn-admin-primary btn-sm"><i class="fas fa-plus"></i> Thêm sản phẩm</a>
+            <a href="{{ route('admin.products.create') }}" class="btn btn-admin-primary btn-sm" data-admin-create-modal><i class="fas fa-plus"></i> Thêm sản phẩm</a>
         </div>
     </div>
+    @include('admin.partials.list-search', [
+        'placeholder' => 'Tìm theo tên, SKU, danh mục hoặc đối tác...',
+        'filters' => [
+            ['name' => 'category_id', 'placeholder' => 'Tất cả danh mục', 'options' => $categories->mapWithKeys(fn ($category) => [$category->id => $category->translation()?->name ?? 'Danh mục '.$category->id])],
+            ['name' => 'partner_id', 'placeholder' => 'Tất cả đối tác', 'options' => $partners->pluck('name', 'id')],
+            ['name' => 'is_active', 'placeholder' => 'Tất cả trạng thái', 'options' => [1 => 'Đang bán', 0 => 'Đang ẩn']],
+        ],
+    ])
     @include('admin.partials.bulk-delete-toolbar', ['formId' => $bulkDeleteFormId, 'routeName' => 'admin.products.bulk-destroy'])
     <div class="table-responsive">
         <table class="table mb-0 align-middle">

@@ -12,10 +12,30 @@ use Illuminate\View\View;
 
 class BannerController extends Controller
 {
-    public function index(): View
+    public function index(Request $request): View
     {
+        $request->validate([
+            'search' => 'nullable|string|max:255',
+            'is_active' => 'nullable|in:0,1',
+        ]);
+        $search = '%'.trim($request->input('search', '')).'%';
+
         return view('admin.banners.index', [
-            'banners' => Banner::with('translations')->orderBy('sort_order')->latest()->paginate(15),
+            'banners' => Banner::with('translations')
+                ->when($request->filled('search'), function ($query) use ($search): void {
+                    $query->where(function ($query) use ($search): void {
+                        $query->where('title', 'like', $search)
+                            ->orWhere('cta_link', 'like', $search)
+                            ->orWhereHas('translations', fn ($translations) => $translations
+                                ->where('title', 'like', $search)
+                                ->orWhere('cta_link', 'like', $search));
+                    });
+                })
+                ->when($request->filled('is_active'), fn ($query) => $query->where('is_active', $request->input('is_active') === '1'))
+                ->orderBy('sort_order')
+                ->latest()
+                ->paginate(15)
+                ->withQueryString(),
         ]);
     }
 

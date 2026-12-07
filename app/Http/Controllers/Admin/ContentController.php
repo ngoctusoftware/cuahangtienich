@@ -16,9 +16,34 @@ class ContentController extends Controller
 {
     use HandlesTaggedCache;
 
-    public function index(): View
+    public function index(Request $request): View
     {
-        return view('admin.contents.index', ['contents' => Content::with('translations')->latest()->paginate(15)]);
+        $request->validate([
+            'search' => 'nullable|string|max:255',
+            'type' => 'nullable|string|max:100',
+            'is_active' => 'nullable|in:0,1',
+        ]);
+        $search = '%'.trim($request->input('search', '')).'%';
+        $contents = Content::with('translations')
+            ->when($request->filled('search'), function ($query) use ($search): void {
+                $query->where(function ($query) use ($search): void {
+                    $query->where('key', 'like', $search)
+                        ->orWhere('type', 'like', $search)
+                        ->orWhereHas('translations', fn ($translations) => $translations
+                            ->where('title', 'like', $search)
+                            ->orWhere('body', 'like', $search));
+                });
+            })
+            ->when($request->filled('type'), fn ($query) => $query->where('type', $request->input('type')))
+            ->when($request->filled('is_active'), fn ($query) => $query->where('is_active', $request->input('is_active') === '1'))
+            ->latest()
+            ->paginate(15)
+            ->withQueryString();
+
+        return view('admin.contents.index', [
+            'contents' => $contents,
+            'types' => Content::query()->distinct()->orderBy('type')->pluck('type', 'type'),
+        ]);
     }
 
     public function create(): View

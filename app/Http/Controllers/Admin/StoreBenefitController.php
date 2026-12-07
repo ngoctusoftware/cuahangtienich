@@ -11,10 +11,28 @@ use Illuminate\View\View;
 
 class StoreBenefitController extends Controller
 {
-    public function index(): View
+    public function index(Request $request): View
     {
+        $request->validate([
+            'search' => 'nullable|string|max:255',
+            'is_active' => 'nullable|in:0,1',
+        ]);
+        $search = '%'.trim($request->input('search', '')).'%';
+
         return view('admin.store-benefits.index', [
-            'benefits' => StoreBenefit::with('translations')->orderBy('sort_order')->paginate(15),
+            'benefits' => StoreBenefit::with('translations')
+                ->when($request->filled('search'), function ($query) use ($search): void {
+                    $query->where(function ($query) use ($search): void {
+                        $query->where('icon', 'like', $search)
+                            ->orWhereHas('translations', fn ($translations) => $translations
+                                ->where('title', 'like', $search)
+                                ->orWhere('description', 'like', $search));
+                    });
+                })
+                ->when($request->filled('is_active'), fn ($query) => $query->where('is_active', $request->input('is_active') === '1'))
+                ->orderBy('sort_order')
+                ->paginate(15)
+                ->withQueryString(),
         ]);
     }
 

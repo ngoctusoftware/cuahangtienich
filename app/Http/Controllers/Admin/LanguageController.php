@@ -11,9 +11,25 @@ use Illuminate\View\View;
 
 class LanguageController extends Controller
 {
-    public function index(): View
+    public function index(Request $request): View
     {
-        $languages = Language::orderBy('sort_order')->get();
+        $request->validate([
+            'search' => 'nullable|string|max:255',
+            'is_active' => 'nullable|in:0,1',
+            'is_default' => 'nullable|in:0,1',
+        ]);
+        $search = '%'.trim($request->input('search', '')).'%';
+        $languages = Language::query()
+            ->when($request->filled('search'), fn ($query) => $query->where(function ($query) use ($search): void {
+                $query->where('code', 'like', $search)
+                    ->orWhere('name', 'like', $search)
+                    ->orWhere('name_en', 'like', $search)
+                    ->orWhere('locale', 'like', $search);
+            }))
+            ->when($request->filled('is_active'), fn ($query) => $query->where('is_active', $request->input('is_active') === '1'))
+            ->when($request->filled('is_default'), fn ($query) => $query->where('is_default', $request->input('is_default') === '1'))
+            ->orderBy('sort_order')
+            ->get();
 
         return view('admin.languages.index', compact('languages'));
     }

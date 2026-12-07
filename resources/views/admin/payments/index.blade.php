@@ -3,6 +3,13 @@
 @section('content')
 <div class="panel">
     <div class="panel-header">Danh sách thanh toán</div>
+    @include('admin.partials.list-search', [
+        'placeholder' => 'Tìm theo mã đơn hoặc mã giao dịch...',
+        'filters' => [
+            ['name' => 'method', 'placeholder' => 'Tất cả phương thức', 'options' => $methods],
+            ['name' => 'status', 'placeholder' => 'Tất cả trạng thái', 'options' => ['pending' => 'Chờ xử lý', 'paid' => 'Đã thanh toán', 'failed' => 'Thất bại', 'refunded' => 'Hoàn tiền']],
+        ],
+    ])
     <div class="table-responsive">
         <table class="table mb-0">
             <thead><tr><th>Mã đơn</th><th>Phương thức</th><th>Số tiền</th><th>Mã giao dịch</th><th>Trạng thái</th><th></th></tr></thead>

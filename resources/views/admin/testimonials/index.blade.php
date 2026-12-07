@@ -4,9 +4,16 @@
 <div class="panel">
     <div class="panel-header d-flex justify-content-between align-items-center">
         <span>Quản lý cảm nhận khách hàng</span>
-        <a href="{{ route('admin.testimonials.create') }}" class="btn btn-admin-primary btn-sm"><i
+        <a href="{{ route('admin.testimonials.create') }}" class="btn btn-admin-primary btn-sm" data-admin-create-modal><i
                 class="fas fa-plus"></i> Thêm cảm nhận</a>
     </div>
+    @include('admin.partials.list-search', [
+        'placeholder' => 'Tìm theo tên, mã hoặc nội dung cảm nhận...',
+        'filters' => [
+            ['name' => 'rating', 'placeholder' => 'Tất cả mức đánh giá', 'options' => [1 => '1 sao', 2 => '2 sao', 3 => '3 sao', 4 => '4 sao', 5 => '5 sao']],
+            ['name' => 'is_active', 'placeholder' => 'Tất cả trạng thái', 'options' => [1 => 'Hiển thị', 0 => 'Ẩn']],
+        ],
+    ])
     <div class="table-responsive">
         <table class="table mb-0 align-middle">
             <thead>

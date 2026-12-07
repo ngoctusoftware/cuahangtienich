@@ -422,6 +422,17 @@ a { color: inherit; }
 }
 .form-card h4 { color: var(--text-main); font-weight: 700; }
 
+.admin-create-modal .modal-content { border: 0; border-radius: 12px; }
+.admin-create-modal .modal-body { padding: 20px; }
+.admin-create-modal .admin-main { padding: 0; }
+.admin-create-modal .form-card { padding: 0; border: 0; box-shadow: none; }
+
+.admin-list-search { flex: 1 1 250px; max-width: 360px; }
+.admin-list-filter-select, .admin-list-filter-input { width: auto; min-width: 155px; }
+@media (max-width: 575.98px) {
+    .admin-list-search, .admin-list-filter-select, .admin-list-filter-input { width: 100%; max-width: none; }
+}
+
 .table { color: var(--text-main); margin-bottom: 0; --bs-table-bg: transparent; --bs-table-color: var(--text-main); }
 .table thead th {
     background: #f8fafc;

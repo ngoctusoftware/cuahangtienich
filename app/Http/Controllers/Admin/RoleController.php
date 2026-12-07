@@ -7,24 +7,34 @@ use App\Models\Permission;
 use App\Models\Role;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
+use Illuminate\Support\Str;
 use Illuminate\View\View;
 
 class RoleController extends Controller
 {
-    public function index(): View
+    public function index(Request $request): View
     {
-        return view('admin.roles.index', ['roles' => Role::withCount('users')->get()]);
+        $request->validate(['search' => 'nullable|string|max:255']);
+        $search = '%'.trim($request->input('search', '')).'%';
+        $roles = Role::withCount('users')
+            ->when($request->filled('search'), fn ($query) => $query->where(function ($query) use ($search): void {
+                $query->where('name', 'like', $search)
+                    ->orWhere('slug', 'like', $search);
+            }))
+            ->get();
+
+        return view('admin.roles.index', compact('roles'));
     }
 
     public function create(): View
     {
-        return view('admin.roles.form', ['role' => new Role(), 'permissions' => Permission::all()->groupBy('group')]);
+        return view('admin.roles.form', ['role' => new Role, 'permissions' => Permission::all()->groupBy('group')]);
     }
 
     public function store(Request $request): RedirectResponse
     {
         $data = $request->validate(['name' => 'required|string|max:255', 'permissions' => 'array']);
-        $role = Role::create(['name' => $data['name'], 'slug' => \Illuminate\Support\Str::slug($data['name'])]);
+        $role = Role::create(['name' => $data['name'], 'slug' => Str::slug($data['name'])]);
         $role->permissions()->sync($data['permissions'] ?? []);
 
         return redirect()->route('admin.roles.index')->with('success', 'Đã thêm vai trò.');

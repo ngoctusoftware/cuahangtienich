@@ -4,9 +4,17 @@
     <div class="panel">
         <div class="panel-header d-flex justify-content-between align-items-center">
             <span>Quản lý menu header</span>
-            <a href="{{ route('admin.header-menu.create') }}" class="btn btn-admin-primary btn-sm"><i
+            <a href="{{ route('admin.header-menu.create') }}" class="btn btn-admin-primary btn-sm" data-admin-create-modal><i
                     class="fas fa-plus"></i> Thêm mục menu</a>
         </div>
+        @include('admin.partials.list-search', [
+            'placeholder' => 'Tìm theo key, nhãn hoặc liên kết...',
+            'filters' => [
+                ['name' => 'link_type', 'placeholder' => 'Tất cả kiểu liên kết', 'options' => $linkTypes],
+                ['name' => 'is_category', 'placeholder' => 'Danh mục và liên kết', 'options' => [1 => 'Danh mục sản phẩm', 0 => 'Liên kết khác']],
+                ['name' => 'is_active', 'placeholder' => 'Tất cả trạng thái', 'options' => [1 => 'Hiển thị', 0 => 'Ẩn']],
+            ],
+        ])
         <div class="table-responsive">
             <table class="table mb-0">
                 <thead>

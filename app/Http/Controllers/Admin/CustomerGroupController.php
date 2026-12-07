@@ -29,9 +29,18 @@ class CustomerGroupController extends Controller
         return back()->with('success', "Đã import {$count} nhóm khách hàng.");
     }
 
-    public function index(): View
+    public function index(Request $request): View
     {
-        return view('admin.customer-groups.index', ['groups' => CustomerGroup::withCount('customers')->get()]);
+        $request->validate(['search' => 'nullable|string|max:255']);
+        $search = '%'.trim($request->input('search', '')).'%';
+        $groups = CustomerGroup::withCount('customers')
+            ->when($request->filled('search'), fn ($query) => $query->where(function ($query) use ($search): void {
+                $query->where('name', 'like', $search)
+                    ->orWhere('discount_percent', 'like', $search);
+            }))
+            ->get();
+
+        return view('admin.customer-groups.index', compact('groups'));
     }
 
     public function create(): View

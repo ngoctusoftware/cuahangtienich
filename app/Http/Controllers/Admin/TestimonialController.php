@@ -15,13 +15,31 @@ class TestimonialController extends Controller
 {
     use HandlesTaggedCache;
 
-    public function index(): View
+    public function index(Request $request): View
     {
+        $request->validate([
+            'search' => 'nullable|string|max:255',
+            'rating' => 'nullable|in:1,2,3,4,5',
+            'is_active' => 'nullable|in:0,1',
+        ]);
+        $search = '%'.trim($request->input('search', '')).'%';
+
         return view('admin.testimonials.index', [
             'testimonials' => Content::with('translations')
                 ->where('type', 'testimonial')
+                ->when($request->filled('search'), function ($query) use ($search): void {
+                    $query->where(function ($query) use ($search): void {
+                        $query->where('key', 'like', $search)
+                            ->orWhereHas('translations', fn ($translations) => $translations
+                                ->where('title', 'like', $search)
+                                ->orWhere('body', 'like', $search));
+                    });
+                })
+                ->when($request->filled('rating'), fn ($query) => $query->where('rating', $request->input('rating')))
+                ->when($request->filled('is_active'), fn ($query) => $query->where('is_active', $request->input('is_active') === '1'))
                 ->latest()
-                ->paginate(15),
+                ->paginate(15)
+                ->withQueryString(),
         ]);
     }
 

@@ -18,11 +18,18 @@
             <button type="button" class="btn btn-outline-success btn-sm" data-bs-toggle="modal" data-bs-target="#importExcelModal-partners">
                 <i class="fas fa-file-import"></i> Import Excel
             </button>
-            <a href="{{ route('admin.partners.create') }}" class="btn btn-admin-primary btn-sm">
+            <a href="{{ route('admin.partners.create') }}" class="btn btn-admin-primary btn-sm" data-admin-create-modal>
                 <i class="fas fa-plus"></i> Thêm đối tác
             </a>
         </div>
     </div>
+    @include('admin.partials.list-search', [
+        'placeholder' => 'Tìm theo tên, mã nhóm, người liên hệ, điện thoại hoặc email...',
+        'filters' => [
+            ['name' => 'partner_group_id', 'placeholder' => 'Tất cả nhóm đối tác', 'options' => $partnerGroups->mapWithKeys(fn ($group) => [$group->id => $group->code.' - '.$group->name])],
+            ['name' => 'is_active', 'placeholder' => 'Tất cả trạng thái', 'options' => [1 => 'Hoạt động', 0 => 'Ngừng hoạt động']],
+        ],
+    ])
     @include('admin.partials.bulk-delete-toolbar', ['formId' => $bulkDeleteFormId, 'routeName' => 'admin.partners.bulk-destroy'])
     <div class="table-responsive">
         <table class="table mb-0 align-middle">

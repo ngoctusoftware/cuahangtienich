@@ -55,15 +55,37 @@ class ProductController extends Controller
 
     public function index(Request $request): View
     {
+        $request->validate([
+            'search' => 'nullable|string|max:255',
+            'category_id' => 'nullable|integer|exists:categories,id',
+            'partner_id' => 'nullable|integer|exists:partners,id',
+            'is_active' => 'nullable|in:0,1',
+        ]);
         $products = $this->productQuery($request)->latest()->paginate(10)->withQueryString();
 
-        return view('admin.products.index', compact('products'));
+        return view('admin.products.index', [
+            'products' => $products,
+            'categories' => Category::with('translations')->orderBy('id')->get(),
+            'partners' => Partner::orderBy('name')->get(),
+        ]);
     }
 
     protected function productQuery(Request $request): Builder
     {
+        $search = '%'.trim($request->input('search', '')).'%';
+
         return Product::with('translations', 'category.translations', 'partner')
-            ->when($request->search, fn ($q) => $q->whereHas('translations', fn ($t) => $t->where('name', 'like', "%{$request->search}%")));
+            ->when($request->filled('search'), function (Builder $query) use ($search): void {
+                $query->where(function (Builder $query) use ($search): void {
+                    $query->where('sku', 'like', $search)
+                        ->orWhereHas('translations', fn (Builder $translations) => $translations->where('name', 'like', $search))
+                        ->orWhereHas('category.translations', fn (Builder $translations) => $translations->where('name', 'like', $search))
+                        ->orWhereHas('partner', fn (Builder $partner) => $partner->where('name', 'like', $search));
+                });
+            })
+            ->when($request->filled('category_id'), fn (Builder $query) => $query->where('category_id', $request->input('category_id')))
+            ->when($request->filled('partner_id'), fn (Builder $query) => $query->where('partner_id', $request->input('partner_id')))
+            ->when($request->filled('is_active'), fn (Builder $query) => $query->where('is_active', $request->input('is_active') === '1'));
     }
 
     public function create(): View

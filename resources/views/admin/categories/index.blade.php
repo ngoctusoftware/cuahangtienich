@@ -16,9 +16,16 @@
                 </ul>
             </div>
             <button type="button" class="btn btn-outline-success btn-sm" data-bs-toggle="modal" data-bs-target="#importExcelModal-categories"><i class="fas fa-file-import"></i> Import Excel</button>
-            <a href="{{ route('admin.categories.create') }}" class="btn btn-admin-primary btn-sm"><i class="fas fa-plus"></i> Thêm danh mục</a>
+            <a href="{{ route('admin.categories.create') }}" class="btn btn-admin-primary btn-sm" data-admin-create-modal><i class="fas fa-plus"></i> Thêm danh mục</a>
         </div>
     </div>
+    @include('admin.partials.list-search', [
+        'placeholder' => 'Tìm theo tên danh mục hoặc danh mục cha...',
+        'filters' => [
+            ['name' => 'parent_id', 'placeholder' => 'Tất cả danh mục cha', 'options' => $parents->mapWithKeys(fn ($parent) => [$parent->id => $parent->translation()?->name ?? 'Danh mục '.$parent->id])],
+            ['name' => 'is_active', 'placeholder' => 'Tất cả trạng thái', 'options' => [1 => 'Hoạt động', 0 => 'Không hoạt động']],
+        ],
+    ])
     @include('admin.partials.bulk-delete-toolbar', ['formId' => $bulkDeleteFormId, 'routeName' => 'admin.categories.bulk-destroy'])
     <div class="table-responsive">
         <table class="table mb-0">

@@ -11,10 +11,31 @@ use Illuminate\View\View;
 
 class HeaderMenuController extends Controller
 {
-    public function index(): View
+    public function index(Request $request): View
     {
+        $request->validate([
+            'search' => 'nullable|string|max:255',
+            'link_type' => 'nullable|string|max:100',
+            'is_category' => 'nullable|in:0,1',
+            'is_active' => 'nullable|in:0,1',
+        ]);
+        $search = '%'.trim($request->input('search', '')).'%';
+
         return view('admin.header-menu.index', [
-            'menuItems' => HeaderMenuItem::with('translations')->orderBy('sort_order')->get(),
+            'menuItems' => HeaderMenuItem::with('translations')
+                ->when($request->filled('search'), function ($query) use ($search): void {
+                    $query->where(function ($query) use ($search): void {
+                        $query->where('key', 'like', $search)
+                            ->orWhere('link_value', 'like', $search)
+                            ->orWhereHas('translations', fn ($translations) => $translations->where('label', 'like', $search));
+                    });
+                })
+                ->when($request->filled('link_type'), fn ($query) => $query->where('link_type', $request->input('link_type')))
+                ->when($request->filled('is_category'), fn ($query) => $query->where('is_category', $request->input('is_category') === '1'))
+                ->when($request->filled('is_active'), fn ($query) => $query->where('is_active', $request->input('is_active') === '1'))
+                ->orderBy('sort_order')
+                ->get(),
+            'linkTypes' => HeaderMenuItem::query()->distinct()->orderBy('link_type')->pluck('link_type', 'link_type'),
         ]);
     }
 

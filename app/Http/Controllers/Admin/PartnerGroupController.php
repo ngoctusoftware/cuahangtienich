@@ -5,6 +5,7 @@ namespace App\Http\Controllers\Admin;
 use App\Http\Controllers\Controller;
 use App\Models\PartnerGroup;
 use App\Services\ExcelImportService;
+use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
@@ -33,7 +34,7 @@ class PartnerGroupController extends Controller
     public function exportCurrent(Request $request, ExcelImportService $excel): StreamedResponse
     {
         $page = $request->integer('page', 1);
-        $groups = PartnerGroup::orderBy('name')->paginate(15, ['*'], 'page', $page)->getCollection();
+        $groups = $this->partnerGroupQuery($request)->orderBy('name')->paginate(15, ['*'], 'page', $page)->getCollection();
 
         return $excel->exportPartnerGroups($groups, 'partner-groups-page-'.$page.'.xls');
     }
@@ -43,11 +44,29 @@ class PartnerGroupController extends Controller
         return $excel->exportPartnerGroups(PartnerGroup::orderBy('name')->get(), 'partner-groups-all.xls');
     }
 
-    public function index(): View
+    public function index(Request $request): View
     {
+        $request->validate(['search' => 'nullable|string|max:255']);
+
         return view('admin.partner-groups.index', [
-            'groups' => PartnerGroup::withCount('partners')->orderBy('name')->paginate(15),
+            'groups' => $this->partnerGroupQuery($request)
+                ->withCount('partners')
+                ->orderBy('name')
+                ->paginate(15)
+                ->withQueryString(),
         ]);
+    }
+
+    protected function partnerGroupQuery(Request $request): Builder
+    {
+        $search = '%'.trim($request->input('search', '')).'%';
+
+        return PartnerGroup::query()
+            ->when($request->filled('search'), fn (Builder $query) => $query->where(function (Builder $query) use ($search): void {
+                $query->where('code', 'like', $search)
+                    ->orWhere('name', 'like', $search)
+                    ->orWhere('notes', 'like', $search);
+            }));
     }
 
     public function create(): View

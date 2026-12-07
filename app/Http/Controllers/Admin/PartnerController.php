@@ -6,6 +6,7 @@ use App\Http\Controllers\Controller;
 use App\Models\Partner;
 use App\Models\PartnerGroup;
 use App\Services\ExcelImportService;
+use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
@@ -34,7 +35,7 @@ class PartnerController extends Controller
     public function exportCurrent(Request $request, ExcelImportService $excel): StreamedResponse
     {
         $page = $request->integer('page', 1);
-        $partners = Partner::orderBy('name')->paginate(15, ['*'], 'page', $page)->getCollection();
+        $partners = $this->partnerQuery($request)->orderBy('name')->paginate(15, ['*'], 'page', $page)->getCollection();
 
         return $excel->exportPartners($partners, 'partners-page-'.$page.'.xls');
     }
@@ -44,11 +45,42 @@ class PartnerController extends Controller
         return $excel->exportPartners(Partner::orderBy('name')->get(), 'partners-all.xls');
     }
 
-    public function index(): View
+    public function index(Request $request): View
     {
-        $partners = Partner::with(['partnerGroup'])->withCount('products')->orderBy('name')->paginate(15);
+        $request->validate([
+            'search' => 'nullable|string|max:255',
+            'partner_group_id' => 'nullable|integer|exists:partner_groups,id',
+            'is_active' => 'nullable|in:0,1',
+        ]);
+        $partners = $this->partnerQuery($request)
+            ->withCount('products')
+            ->orderBy('name')
+            ->paginate(15)
+            ->withQueryString();
+        $partnerGroups = PartnerGroup::orderBy('name')->get();
 
-        return view('admin.partners.index', compact('partners'));
+        return view('admin.partners.index', compact('partners', 'partnerGroups'));
+    }
+
+    protected function partnerQuery(Request $request): Builder
+    {
+        $search = '%'.trim($request->input('search', '')).'%';
+
+        return Partner::with('partnerGroup')
+            ->when($request->filled('search'), function (Builder $query) use ($search): void {
+                $query->where(function (Builder $query) use ($search): void {
+                    $query->where('name', 'like', $search)
+                        ->orWhere('partner_group_code', 'like', $search)
+                        ->orWhere('contact_name', 'like', $search)
+                        ->orWhere('phone', 'like', $search)
+                        ->orWhere('email', 'like', $search)
+                        ->orWhereHas('partnerGroup', fn (Builder $group) => $group
+                            ->where('code', 'like', $search)
+                            ->orWhere('name', 'like', $search));
+                });
+            })
+            ->when($request->filled('partner_group_id'), fn (Builder $query) => $query->where('partner_group_id', $request->input('partner_group_id')))
+            ->when($request->filled('is_active'), fn (Builder $query) => $query->where('is_active', $request->input('is_active') === '1'));
     }
 
     public function create(): View
