@@ -2,7 +2,7 @@
 @section('title', 'Sản phẩm')
 @section('content')
 @php($bulkDeleteFormId = 'bulk-delete-products')
-@include('admin.partials.page-heading', ['title' => 'Quản lý sản phẩm'])
+@include('admin.partials.page-heading', ['title' => 'Quản lý sản phẩm', 'createRoute' => route('admin.products.create'), 'createLabel' => 'Thêm sản phẩm'])
 <div class="panel">
     <div class="panel-header admin-list-toolbar">
         @include('admin.partials.list-search', [
@@ -24,7 +24,6 @@
                 </ul>
             </div>
             <button type="button" class="btn btn-outline-success btn-sm" data-bs-toggle="modal" data-bs-target="#importExcelModal-products"><i class="fas fa-file-import"></i> Import Excel</button>
-            <a href="{{ route('admin.products.create') }}" class="btn btn-admin-primary btn-sm" data-admin-create-modal><i class="fas fa-plus"></i> Thêm sản phẩm</a>
         </div>
     </div>
     @include('admin.partials.bulk-delete-toolbar', ['formId' => $bulkDeleteFormId, 'routeName' => 'admin.products.bulk-destroy'])

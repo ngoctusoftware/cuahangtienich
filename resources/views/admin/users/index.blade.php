@@ -2,7 +2,7 @@
 @section('title', 'Người dùng')
 @section('content')
 @php($bulkDeleteFormId = 'bulk-delete-users')
-@include('admin.partials.page-heading', ['title' => 'Quản lý người dùng (Admin/Nhân viên)'])
+@include('admin.partials.page-heading', ['title' => 'Quản lý người dùng (Admin/Nhân viên)', 'createRoute' => route('admin.users.create'), 'createLabel' => 'Thêm người dùng'])
 <div class="panel">
     <div class="panel-header admin-list-toolbar">
         @include('admin.partials.list-search', [
@@ -12,9 +12,6 @@
                 ['name' => 'is_active', 'placeholder' => 'Tất cả trạng thái', 'options' => [1 => 'Hoạt động', 0 => 'Đã khóa']],
             ],
         ])
-        <div class="admin-list-actions">
-        <a href="{{ route('admin.users.create') }}" class="btn btn-admin-primary btn-sm" data-admin-create-modal><i class="fas fa-plus"></i> Thêm người dùng</a>
-        </div>
     </div>
     @include('admin.partials.bulk-delete-toolbar', ['formId' => $bulkDeleteFormId, 'routeName' => 'admin.users.bulk-destroy'])
     <div class="table-responsive">

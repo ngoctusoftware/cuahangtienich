@@ -1,7 +1,7 @@
 @extends('admin.layouts.app')
 @section('title', 'Nội dung')
 @section('content')
-@include('admin.partials.page-heading', ['title' => 'Quản lý nội dung website'])
+@include('admin.partials.page-heading', ['title' => 'Quản lý nội dung website', 'createRoute' => route('admin.contents.create'), 'createLabel' => 'Thêm nội dung'])
 <div class="panel">
     <div class="panel-header admin-list-toolbar">
         @include('admin.partials.list-search', [
@@ -11,9 +11,6 @@
                 ['name' => 'is_active', 'placeholder' => 'Tất cả trạng thái', 'options' => [1 => 'Hiển thị', 0 => 'Ẩn']],
             ],
         ])
-        <div class="admin-list-actions">
-        <a href="{{ route('admin.contents.create') }}" class="btn btn-admin-primary btn-sm" data-admin-create-modal><i class="fas fa-plus"></i> Thêm nội dung</a>
-        </div>
     </div>
     <div class="table-responsive">
         <table class="table mb-0">

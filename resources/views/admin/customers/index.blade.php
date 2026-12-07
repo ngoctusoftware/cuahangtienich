@@ -2,7 +2,7 @@
 @section('title', 'Khách hàng')
 @section('content')
 @php($bulkDeleteFormId = 'bulk-delete-customers')
-@include('admin.partials.page-heading', ['title' => 'Quản lý khách hàng'])
+@include('admin.partials.page-heading', ['title' => 'Quản lý khách hàng', 'createRoute' => route('admin.customers.create'), 'createLabel' => 'Thêm khách hàng'])
 <div class="panel">
     <div class="panel-header admin-list-toolbar">
         @include('admin.partials.list-search', [
@@ -14,7 +14,6 @@
         ])
         <div class="admin-list-actions">
             <button type="button" class="btn btn-outline-success btn-sm" data-bs-toggle="modal" data-bs-target="#importExcelModal-customers"><i class="fas fa-file-import"></i> Import Excel</button>
-            <a href="{{ route('admin.customers.create') }}" class="btn btn-admin-primary btn-sm" data-admin-create-modal><i class="fas fa-plus"></i> Thêm khách hàng</a>
         </div>
     </div>
     @include('admin.partials.bulk-delete-toolbar', ['formId' => $bulkDeleteFormId, 'routeName' => 'admin.customers.bulk-destroy'])

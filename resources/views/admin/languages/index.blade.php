@@ -1,7 +1,7 @@
 @extends('admin.layouts.app')
 @section('title', 'Ngôn ngữ')
 @section('content')
-@include('admin.partials.page-heading', ['title' => 'Quản lý ngôn ngữ'])
+@include('admin.partials.page-heading', ['title' => 'Quản lý ngôn ngữ', 'createRoute' => route('admin.languages.create'), 'createLabel' => 'Thêm ngôn ngữ'])
 <div class="panel">
     <div class="panel-header admin-list-toolbar">
         @include('admin.partials.list-search', [
@@ -11,9 +11,6 @@
                 ['name' => 'is_default', 'placeholder' => 'Mặc định / không mặc định', 'options' => [1 => 'Mặc định', 0 => 'Không mặc định']],
             ],
         ])
-        <div class="admin-list-actions">
-        <a href="{{ route('admin.languages.create') }}" class="btn btn-admin-primary btn-sm" data-admin-create-modal><i class="fas fa-plus"></i> Thêm ngôn ngữ</a>
-        </div>
     </div>
     <div class="table-responsive">
         <table class="table mb-0">

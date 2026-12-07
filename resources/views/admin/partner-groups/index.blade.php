@@ -2,7 +2,7 @@
 @section('title', 'Nhóm đối tác')
 @section('content')
 @php($bulkDeleteFormId = 'bulk-delete-partner-groups')
-@include('admin.partials.page-heading', ['title' => 'Quản lý nhóm đối tác'])
+@include('admin.partials.page-heading', ['title' => 'Quản lý nhóm đối tác', 'createRoute' => route('admin.partner-groups.create'), 'createLabel' => 'Thêm nhóm'])
 <div class="panel">
     <div class="panel-header admin-list-toolbar">
         @include('admin.partials.list-search', ['placeholder' => 'Tìm theo mã, tên hoặc ghi chú nhóm đối tác...'])
@@ -19,9 +19,6 @@
             <button type="button" class="btn btn-outline-success btn-sm" data-bs-toggle="modal" data-bs-target="#importExcelModal-partner-groups">
                 <i class="fas fa-file-import"></i> Import Excel
             </button>
-            <a href="{{ route('admin.partner-groups.create') }}" class="btn btn-admin-primary btn-sm" data-admin-create-modal>
-                <i class="fas fa-plus"></i> Thêm nhóm
-            </a>
         </div>
     </div>
     @include('admin.partials.bulk-delete-toolbar', ['formId' => $bulkDeleteFormId, 'routeName' => 'admin.partner-groups.bulk-destroy'])

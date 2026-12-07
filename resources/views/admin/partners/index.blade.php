@@ -2,7 +2,7 @@
 @section('title', 'Đối tác')
 @section('content')
 @php($bulkDeleteFormId = 'bulk-delete-partners')
-@include('admin.partials.page-heading', ['title' => 'Quản lý đối tác'])
+@include('admin.partials.page-heading', ['title' => 'Quản lý đối tác', 'createRoute' => route('admin.partners.create'), 'createLabel' => 'Thêm đối tác'])
 <div class="panel">
     <div class="panel-header admin-list-toolbar">
         @include('admin.partials.list-search', [
@@ -25,9 +25,6 @@
             <button type="button" class="btn btn-outline-success btn-sm" data-bs-toggle="modal" data-bs-target="#importExcelModal-partners">
                 <i class="fas fa-file-import"></i> Import Excel
             </button>
-            <a href="{{ route('admin.partners.create') }}" class="btn btn-admin-primary btn-sm" data-admin-create-modal>
-                <i class="fas fa-plus"></i> Thêm đối tác
-            </a>
         </div>
     </div>
     @include('admin.partials.bulk-delete-toolbar', ['formId' => $bulkDeleteFormId, 'routeName' => 'admin.partners.bulk-destroy'])
