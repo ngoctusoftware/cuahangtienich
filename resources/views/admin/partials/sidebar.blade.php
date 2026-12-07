@@ -34,11 +34,11 @@
         <a href="{{ route('admin.categories.index') }}" class="{{ request()->routeIs('admin.categories.*') ? 'active' : '' }}">
             <i class="fas fa-sitemap"></i> Danh mục
         </a>
-        <a href="{{ route('admin.partners.index') }}" class="{{ request()->routeIs('admin.partners.*') ? 'active' : '' }}">
-            <i class="fas fa-handshake"></i> Đối tác
-        </a>
         <a href="{{ route('admin.partner-groups.index') }}" class="{{ request()->routeIs('admin.partner-groups.*') ? 'active' : '' }}">
             <i class="fas fa-object-group"></i> Nhóm đối tác
+        </a>
+        <a href="{{ route('admin.partners.index') }}" class="{{ request()->routeIs('admin.partners.*') ? 'active' : '' }}">
+            <i class="fas fa-handshake"></i> Đối tác
         </a>
         <a href="{{ route('admin.products.index') }}" class="{{ request()->routeIs('admin.products.*') ? 'active' : '' }}">
             <i class="fas fa-box"></i> Sản phẩm
