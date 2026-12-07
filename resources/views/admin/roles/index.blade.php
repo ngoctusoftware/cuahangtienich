@@ -1,12 +1,14 @@
 @extends('admin.layouts.app')
 @section('title', 'Phân quyền')
 @section('content')
+@include('admin.partials.page-heading', ['title' => 'Quản lý vai trò & phân quyền'])
 <div class="panel">
-    <div class="panel-header d-flex justify-content-between align-items-center">
-        Quản lý vai trò & phân quyền
+    <div class="panel-header admin-list-toolbar">
+        @include('admin.partials.list-search', ['placeholder' => 'Tìm theo tên hoặc mã vai trò...'])
+        <div class="admin-list-actions">
         <a href="{{ route('admin.roles.create') }}" class="btn btn-admin-primary btn-sm" data-admin-create-modal><i class="fas fa-plus"></i> Thêm vai trò</a>
+        </div>
     </div>
-    @include('admin.partials.list-search', ['placeholder' => 'Tìm theo tên hoặc mã vai trò...'])
     <div class="table-responsive">
         <table class="table mb-0">
             <thead><tr><th>Tên vai trò</th><th>Số người dùng</th><th></th></tr></thead>

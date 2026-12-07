@@ -1,18 +1,20 @@
 @extends('admin.layouts.app')
 @section('title', 'Nội dung')
 @section('content')
+@include('admin.partials.page-heading', ['title' => 'Quản lý nội dung website'])
 <div class="panel">
-    <div class="panel-header d-flex justify-content-between align-items-center">
-        Quản lý nội dung website
+    <div class="panel-header admin-list-toolbar">
+        @include('admin.partials.list-search', [
+            'placeholder' => 'Tìm theo key, tiêu đề hoặc nội dung...',
+            'filters' => [
+                ['name' => 'type', 'placeholder' => 'Tất cả loại nội dung', 'options' => $types],
+                ['name' => 'is_active', 'placeholder' => 'Tất cả trạng thái', 'options' => [1 => 'Hiển thị', 0 => 'Ẩn']],
+            ],
+        ])
+        <div class="admin-list-actions">
         <a href="{{ route('admin.contents.create') }}" class="btn btn-admin-primary btn-sm" data-admin-create-modal><i class="fas fa-plus"></i> Thêm nội dung</a>
+        </div>
     </div>
-    @include('admin.partials.list-search', [
-        'placeholder' => 'Tìm theo key, tiêu đề hoặc nội dung...',
-        'filters' => [
-            ['name' => 'type', 'placeholder' => 'Tất cả loại nội dung', 'options' => $types],
-            ['name' => 'is_active', 'placeholder' => 'Tất cả trạng thái', 'options' => [1 => 'Hiển thị', 0 => 'Ẩn']],
-        ],
-    ])
     <div class="table-responsive">
         <table class="table mb-0">
             <thead><tr><th>Key</th><th>Loại</th><th>Tiêu đề</th><th>Đánh giá</th><th>Trạng thái</th><th></th></tr></thead>

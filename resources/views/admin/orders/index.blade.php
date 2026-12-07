@@ -1,20 +1,20 @@
 @extends('admin.layouts.app')
 @section('title', 'Đơn hàng')
 @section('content')
+@include('admin.partials.page-heading', ['title' => 'Danh sách đơn hàng'])
 <div class="panel">
-    <div class="panel-header d-flex justify-content-between align-items-center">
-        <span>Danh sách đơn hàng</span>
+    <div class="panel-header admin-list-toolbar">
+        @include('admin.partials.list-search', [
+            'placeholder' => 'Tìm theo mã đơn, khách nhận hoặc số điện thoại...',
+            'fields' => [
+                ['name' => 'date_from', 'type' => 'date', 'label' => 'Từ ngày'],
+                ['name' => 'date_to', 'type' => 'date', 'label' => 'Đến ngày'],
+            ],
+            'filters' => [
+                ['name' => 'status', 'placeholder' => 'Tất cả trạng thái', 'options' => ['pending' => 'Chờ xử lý', 'confirmed' => 'Đã xác nhận', 'shipping' => 'Đang giao', 'completed' => 'Hoàn thành', 'cancelled' => 'Đã huỷ']],
+            ],
+        ])
     </div>
-    @include('admin.partials.list-search', [
-        'placeholder' => 'Tìm theo mã đơn, khách nhận hoặc số điện thoại...',
-        'fields' => [
-            ['name' => 'date_from', 'type' => 'date', 'label' => 'Từ ngày'],
-            ['name' => 'date_to', 'type' => 'date', 'label' => 'Đến ngày'],
-        ],
-        'filters' => [
-            ['name' => 'status', 'placeholder' => 'Tất cả trạng thái', 'options' => ['pending' => 'Chờ xử lý', 'confirmed' => 'Đã xác nhận', 'shipping' => 'Đang giao', 'completed' => 'Hoàn thành', 'cancelled' => 'Đã huỷ']],
-        ],
-    ])
     <div class="table-responsive">
         <table class="table mb-0">
             <thead><tr><th>Mã đơn</th><th>Khách nhận</th><th>SĐT</th><th>Ngày đặt</th><th>Tổng tiền</th><th>Thanh toán</th><th>Trạng thái</th><th></th></tr></thead>

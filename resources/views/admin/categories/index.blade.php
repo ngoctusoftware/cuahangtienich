@@ -2,10 +2,17 @@
 @section('title', 'Danh mục')
 @section('content')
 @php($bulkDeleteFormId = 'bulk-delete-categories')
+@include('admin.partials.page-heading', ['title' => 'Quản lý danh mục'])
 <div class="panel">
-    <div class="panel-header d-flex justify-content-between align-items-center">
-        Quản lý danh mục
-        <div class="d-flex gap-2">
+    <div class="panel-header admin-list-toolbar">
+        @include('admin.partials.list-search', [
+            'placeholder' => 'Tìm theo tên danh mục hoặc danh mục cha...',
+            'filters' => [
+                ['name' => 'parent_id', 'placeholder' => 'Tất cả danh mục cha', 'options' => $parents->mapWithKeys(fn ($parent) => [$parent->id => $parent->translation()?->name ?? 'Danh mục '.$parent->id])],
+                ['name' => 'is_active', 'placeholder' => 'Tất cả trạng thái', 'options' => [1 => 'Hoạt động', 0 => 'Không hoạt động']],
+            ],
+        ])
+        <div class="admin-list-actions">
             <div class="dropdown">
                 <button type="button" class="btn btn-outline-success btn-sm dropdown-toggle" data-bs-toggle="dropdown" aria-expanded="false">
                     <i class="fas fa-file-excel"></i> Xuất Excel
@@ -19,13 +26,6 @@
             <a href="{{ route('admin.categories.create') }}" class="btn btn-admin-primary btn-sm" data-admin-create-modal><i class="fas fa-plus"></i> Thêm danh mục</a>
         </div>
     </div>
-    @include('admin.partials.list-search', [
-        'placeholder' => 'Tìm theo tên danh mục hoặc danh mục cha...',
-        'filters' => [
-            ['name' => 'parent_id', 'placeholder' => 'Tất cả danh mục cha', 'options' => $parents->mapWithKeys(fn ($parent) => [$parent->id => $parent->translation()?->name ?? 'Danh mục '.$parent->id])],
-            ['name' => 'is_active', 'placeholder' => 'Tất cả trạng thái', 'options' => [1 => 'Hoạt động', 0 => 'Không hoạt động']],
-        ],
-    ])
     @include('admin.partials.bulk-delete-toolbar', ['formId' => $bulkDeleteFormId, 'routeName' => 'admin.categories.bulk-destroy'])
     <div class="table-responsive">
         <table class="table mb-0">

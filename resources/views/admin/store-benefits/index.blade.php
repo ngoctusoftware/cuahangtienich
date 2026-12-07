@@ -1,17 +1,19 @@
 @extends('admin.layouts.app')
 @section('title', 'Lý do nên chọn')
 @section('content')
+@include('admin.partials.page-heading', ['title' => 'Lý do nên chọn'])
 <div class="panel">
-    <div class="panel-header d-flex justify-content-between align-items-center">
-        <span>Lý do nên chọn</span>
+    <div class="panel-header admin-list-toolbar">
+        @include('admin.partials.list-search', [
+            'placeholder' => 'Tìm theo tiêu đề, mô tả hoặc icon...',
+            'filters' => [
+                ['name' => 'is_active', 'placeholder' => 'Tất cả trạng thái', 'options' => [1 => 'Hiển thị', 0 => 'Ẩn']],
+            ],
+        ])
+        <div class="admin-list-actions">
         <a href="{{ route('admin.store-benefits.create') }}" class="btn btn-admin-primary btn-sm" data-admin-create-modal><i class="fas fa-plus"></i> Thêm nội dung</a>
+        </div>
     </div>
-    @include('admin.partials.list-search', [
-        'placeholder' => 'Tìm theo tiêu đề, mô tả hoặc icon...',
-        'filters' => [
-            ['name' => 'is_active', 'placeholder' => 'Tất cả trạng thái', 'options' => [1 => 'Hiển thị', 0 => 'Ẩn']],
-        ],
-    ])
     <div class="table-responsive">
         <table class="table mb-0 align-middle">
             <thead><tr><th>Icon</th><th>Tiêu đề</th><th>Mô tả</th><th>Thứ tự</th><th>Trạng thái</th><th></th></tr></thead>

@@ -2,10 +2,17 @@
 @section('title', 'Đối tác')
 @section('content')
 @php($bulkDeleteFormId = 'bulk-delete-partners')
+@include('admin.partials.page-heading', ['title' => 'Quản lý đối tác'])
 <div class="panel">
-    <div class="panel-header d-flex justify-content-between align-items-center">
-        Quản lý đối tác
-        <div class="d-flex gap-2">
+    <div class="panel-header admin-list-toolbar">
+        @include('admin.partials.list-search', [
+            'placeholder' => 'Tìm theo tên, mã nhóm, người liên hệ, điện thoại hoặc email...',
+            'filters' => [
+                ['name' => 'partner_group_id', 'placeholder' => 'Tất cả nhóm đối tác', 'options' => $partnerGroups->mapWithKeys(fn ($group) => [$group->id => $group->code.' - '.$group->name])],
+                ['name' => 'is_active', 'placeholder' => 'Tất cả trạng thái', 'options' => [1 => 'Hoạt động', 0 => 'Ngừng hoạt động']],
+            ],
+        ])
+        <div class="admin-list-actions">
             <div class="dropdown">
                 <button type="button" class="btn btn-outline-success btn-sm dropdown-toggle" data-bs-toggle="dropdown" aria-expanded="false">
                     <i class="fas fa-file-excel"></i> Xuất Excel
@@ -23,13 +30,6 @@
             </a>
         </div>
     </div>
-    @include('admin.partials.list-search', [
-        'placeholder' => 'Tìm theo tên, mã nhóm, người liên hệ, điện thoại hoặc email...',
-        'filters' => [
-            ['name' => 'partner_group_id', 'placeholder' => 'Tất cả nhóm đối tác', 'options' => $partnerGroups->mapWithKeys(fn ($group) => [$group->id => $group->code.' - '.$group->name])],
-            ['name' => 'is_active', 'placeholder' => 'Tất cả trạng thái', 'options' => [1 => 'Hoạt động', 0 => 'Ngừng hoạt động']],
-        ],
-    ])
     @include('admin.partials.bulk-delete-toolbar', ['formId' => $bulkDeleteFormId, 'routeName' => 'admin.partners.bulk-destroy'])
     <div class="table-responsive">
         <table class="table mb-0 align-middle">

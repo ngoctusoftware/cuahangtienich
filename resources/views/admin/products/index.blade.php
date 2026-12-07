@@ -2,10 +2,18 @@
 @section('title', 'Sản phẩm')
 @section('content')
 @php($bulkDeleteFormId = 'bulk-delete-products')
+@include('admin.partials.page-heading', ['title' => 'Quản lý sản phẩm'])
 <div class="panel">
-    <div class="panel-header d-flex justify-content-between align-items-center">
-        <span>Quản lý sản phẩm</span>
-        <div class="d-flex gap-2">
+    <div class="panel-header admin-list-toolbar">
+        @include('admin.partials.list-search', [
+            'placeholder' => 'Tìm theo tên, SKU, danh mục hoặc đối tác...',
+            'filters' => [
+                ['name' => 'category_id', 'placeholder' => 'Tất cả danh mục', 'options' => $categories->mapWithKeys(fn ($category) => [$category->id => $category->translation()?->name ?? 'Danh mục '.$category->id])],
+                ['name' => 'partner_id', 'placeholder' => 'Tất cả đối tác', 'options' => $partners->pluck('name', 'id')],
+                ['name' => 'is_active', 'placeholder' => 'Tất cả trạng thái', 'options' => [1 => 'Đang bán', 0 => 'Đang ẩn']],
+            ],
+        ])
+        <div class="admin-list-actions">
             <div class="dropdown">
                 <button type="button" class="btn btn-outline-success btn-sm dropdown-toggle" data-bs-toggle="dropdown" aria-expanded="false">
                     <i class="fas fa-file-excel"></i> Xuất Excel
@@ -19,14 +27,6 @@
             <a href="{{ route('admin.products.create') }}" class="btn btn-admin-primary btn-sm" data-admin-create-modal><i class="fas fa-plus"></i> Thêm sản phẩm</a>
         </div>
     </div>
-    @include('admin.partials.list-search', [
-        'placeholder' => 'Tìm theo tên, SKU, danh mục hoặc đối tác...',
-        'filters' => [
-            ['name' => 'category_id', 'placeholder' => 'Tất cả danh mục', 'options' => $categories->mapWithKeys(fn ($category) => [$category->id => $category->translation()?->name ?? 'Danh mục '.$category->id])],
-            ['name' => 'partner_id', 'placeholder' => 'Tất cả đối tác', 'options' => $partners->pluck('name', 'id')],
-            ['name' => 'is_active', 'placeholder' => 'Tất cả trạng thái', 'options' => [1 => 'Đang bán', 0 => 'Đang ẩn']],
-        ],
-    ])
     @include('admin.partials.bulk-delete-toolbar', ['formId' => $bulkDeleteFormId, 'routeName' => 'admin.products.bulk-destroy'])
     <div class="table-responsive">
         <table class="table mb-0 align-middle">

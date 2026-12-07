@@ -2,15 +2,15 @@
 @section('title', 'Nhóm khách hàng')
 @section('content')
 @php($bulkDeleteFormId = 'bulk-delete-customer-groups')
+@include('admin.partials.page-heading', ['title' => 'Nhóm khách hàng'])
 <div class="panel">
-    <div class="panel-header d-flex justify-content-between align-items-center">
-        Nhóm khách hàng
-        <div class="d-flex gap-2">
+    <div class="panel-header admin-list-toolbar">
+        @include('admin.partials.list-search', ['placeholder' => 'Tìm theo tên nhóm hoặc % chiết khấu...'])
+        <div class="admin-list-actions">
             <button type="button" class="btn btn-outline-success btn-sm" data-bs-toggle="modal" data-bs-target="#importExcelModal-customer-groups"><i class="fas fa-file-import"></i> Import Excel</button>
             <a href="{{ route('admin.customer-groups.create') }}" class="btn btn-admin-primary btn-sm" data-admin-create-modal><i class="fas fa-plus"></i> Thêm nhóm</a>
         </div>
     </div>
-    @include('admin.partials.list-search', ['placeholder' => 'Tìm theo tên nhóm hoặc % chiết khấu...'])
     @include('admin.partials.bulk-delete-toolbar', ['formId' => $bulkDeleteFormId, 'routeName' => 'admin.customer-groups.bulk-destroy'])
     <div class="table-responsive">
         <table class="table mb-0">

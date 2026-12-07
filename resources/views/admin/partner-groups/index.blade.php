@@ -2,10 +2,11 @@
 @section('title', 'Nhóm đối tác')
 @section('content')
 @php($bulkDeleteFormId = 'bulk-delete-partner-groups')
+@include('admin.partials.page-heading', ['title' => 'Quản lý nhóm đối tác'])
 <div class="panel">
-    <div class="panel-header d-flex justify-content-between align-items-center">
-        Quản lý nhóm đối tác
-        <div class="d-flex gap-2">
+    <div class="panel-header admin-list-toolbar">
+        @include('admin.partials.list-search', ['placeholder' => 'Tìm theo mã, tên hoặc ghi chú nhóm đối tác...'])
+        <div class="admin-list-actions">
             <div class="dropdown">
                 <button type="button" class="btn btn-outline-success btn-sm dropdown-toggle" data-bs-toggle="dropdown" aria-expanded="false">
                     <i class="fas fa-file-excel"></i> Xuất Excel
@@ -23,7 +24,6 @@
             </a>
         </div>
     </div>
-    @include('admin.partials.list-search', ['placeholder' => 'Tìm theo mã, tên hoặc ghi chú nhóm đối tác...'])
     @include('admin.partials.bulk-delete-toolbar', ['formId' => $bulkDeleteFormId, 'routeName' => 'admin.partner-groups.bulk-destroy'])
     <div class="table-responsive">
         <table class="table mb-0 align-middle">

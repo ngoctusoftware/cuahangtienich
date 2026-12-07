@@ -1,4 +1,4 @@
-<form action="{{ url()->current() }}" method="GET" class="admin-list-filters d-flex flex-wrap align-items-center gap-2 px-3 py-3 border-bottom">
+<form action="{{ url()->current() }}" method="GET" class="admin-list-filters d-flex flex-wrap align-items-center gap-2">
     <input
         type="search"
         name="search"

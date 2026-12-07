@@ -2,18 +2,20 @@
 @section('title', 'Người dùng')
 @section('content')
 @php($bulkDeleteFormId = 'bulk-delete-users')
+@include('admin.partials.page-heading', ['title' => 'Quản lý người dùng (Admin/Nhân viên)'])
 <div class="panel">
-    <div class="panel-header d-flex justify-content-between align-items-center">
-        Quản lý người dùng (Admin/Nhân viên)
+    <div class="panel-header admin-list-toolbar">
+        @include('admin.partials.list-search', [
+            'placeholder' => 'Tìm theo tên, email, điện thoại hoặc vai trò...',
+            'filters' => [
+                ['name' => 'role_id', 'placeholder' => 'Tất cả vai trò', 'options' => $roles->pluck('name', 'id')],
+                ['name' => 'is_active', 'placeholder' => 'Tất cả trạng thái', 'options' => [1 => 'Hoạt động', 0 => 'Đã khóa']],
+            ],
+        ])
+        <div class="admin-list-actions">
         <a href="{{ route('admin.users.create') }}" class="btn btn-admin-primary btn-sm" data-admin-create-modal><i class="fas fa-plus"></i> Thêm người dùng</a>
+        </div>
     </div>
-    @include('admin.partials.list-search', [
-        'placeholder' => 'Tìm theo tên, email, điện thoại hoặc vai trò...',
-        'filters' => [
-            ['name' => 'role_id', 'placeholder' => 'Tất cả vai trò', 'options' => $roles->pluck('name', 'id')],
-            ['name' => 'is_active', 'placeholder' => 'Tất cả trạng thái', 'options' => [1 => 'Hoạt động', 0 => 'Đã khóa']],
-        ],
-    ])
     @include('admin.partials.bulk-delete-toolbar', ['formId' => $bulkDeleteFormId, 'routeName' => 'admin.users.bulk-destroy'])
     <div class="table-responsive">
         <table class="table mb-0">

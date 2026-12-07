@@ -2,21 +2,21 @@
 @section('title', 'Khách hàng')
 @section('content')
 @php($bulkDeleteFormId = 'bulk-delete-customers')
+@include('admin.partials.page-heading', ['title' => 'Quản lý khách hàng'])
 <div class="panel">
-    <div class="panel-header d-flex justify-content-between align-items-center">
-        <span>Quản lý khách hàng</span>
-        <div class="d-flex gap-2">
+    <div class="panel-header admin-list-toolbar">
+        @include('admin.partials.list-search', [
+            'placeholder' => 'Tìm theo tên, email hoặc số điện thoại...',
+            'filters' => [
+                ['name' => 'customer_group_id', 'placeholder' => 'Tất cả nhóm', 'options' => $groups->pluck('name', 'id')],
+                ['name' => 'is_active', 'placeholder' => 'Tất cả trạng thái', 'options' => [1 => 'Hoạt động', 0 => 'Đã khóa']],
+            ],
+        ])
+        <div class="admin-list-actions">
             <button type="button" class="btn btn-outline-success btn-sm" data-bs-toggle="modal" data-bs-target="#importExcelModal-customers"><i class="fas fa-file-import"></i> Import Excel</button>
             <a href="{{ route('admin.customers.create') }}" class="btn btn-admin-primary btn-sm" data-admin-create-modal><i class="fas fa-plus"></i> Thêm khách hàng</a>
         </div>
     </div>
-    @include('admin.partials.list-search', [
-        'placeholder' => 'Tìm theo tên, email hoặc số điện thoại...',
-        'filters' => [
-            ['name' => 'customer_group_id', 'placeholder' => 'Tất cả nhóm', 'options' => $groups->pluck('name', 'id')],
-            ['name' => 'is_active', 'placeholder' => 'Tất cả trạng thái', 'options' => [1 => 'Hoạt động', 0 => 'Đã khóa']],
-        ],
-    ])
     @include('admin.partials.bulk-delete-toolbar', ['formId' => $bulkDeleteFormId, 'routeName' => 'admin.customers.bulk-destroy'])
     <div class="table-responsive">
         <table class="table mb-0">
